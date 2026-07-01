@@ -1,0 +1,20 @@
+apiVersion: managedidentity.azure.com/v1api20230131
+kind: UserAssignedIdentity
+metadata:
+  name: kagent-foundry-identity
+spec:
+  azureName: uami-kagent-foundry
+  location: uksouth
+  owner:
+    name: rg-aks-aso-kagent
+  operatorSpec:
+    configMapExpressions:
+      - name: kagent-foundry-identity
+        key: clientId
+        value: self.status.clientId
+      - name: kagent-foundry-identity
+        key: principalId
+        value: self.status.principalId
+      - name: kagent-foundry-identity
+        key: tenantId
+        value: self.status.tenantId

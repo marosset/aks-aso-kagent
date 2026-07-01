@@ -1,0 +1,35 @@
+registry: <acr-name>.azurecr.io
+tag: <image-tag>
+
+controller:
+  image:
+    repository: kagent-dev/kagent/controller
+  agentImage:
+    repository: kagent-dev/kagent/app
+  skillsInitImage:
+    repository: kagent-dev/kagent/skills-init
+
+ui:
+  image:
+    repository: kagent-dev/kagent/ui
+
+k8s-agent:
+  enabled: false
+kgateway-agent:
+  enabled: false
+istio-agent:
+  enabled: false
+promql-agent:
+  enabled: false
+observability-agent:
+  enabled: false
+argo-rollouts-agent:
+  enabled: false
+helm-agent:
+  enabled: false
+cilium-policy-agent:
+  enabled: false
+cilium-manager-agent:
+  enabled: false
+cilium-debug-agent:
+  enabled: false

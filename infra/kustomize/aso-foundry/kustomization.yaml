@@ -1,0 +1,193 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: kagent-demo
+
+resources:
+  - namespace.yaml
+  - resource-group.yaml
+  - kagent-identity.yaml
+  - federated-credential.yaml
+  - federated-credential-triage.yaml
+  - foundry-account.yaml
+  - foundry-project.yaml
+  - foundry-deployment.yaml
+  - role-assignments.yaml
+
+configMapGenerator:
+  - name: demo-settings
+    literals:
+      - location=uksouth
+      - subscriptionId=00000000-0000-0000-0000-000000000000
+      - aksOidcIssuer=REPLACE_ME
+      - resourceGroupName=rg-aks-aso-kagent-REPLACE_ME
+      - foundryAccountName=foundry-aks-aso-kagent-REPLACE_ME
+      - foundryProjectName=kagent-demo
+      - foundryDeploymentName=gpt-4-1-nano
+      - foundryModelName=gpt-4.1-nano
+      - foundryModelVersion=2025-04-14
+      - foundrySkuName=GlobalStandard
+      - foundrySkuCapacity=10
+      - agentIdentityName=uami-kagent-foundry
+      - agentServiceAccountName=aks-platform-advisor
+      - triageServiceAccountName=aks-triage-specialist
+
+generatorOptions:
+  disableNameSuffixHash: true
+
+replacements:
+  - source:
+      kind: ConfigMap
+      name: demo-settings
+      fieldPath: data.location
+    targets:
+      - select:
+          kind: ResourceGroup
+          name: rg-aks-aso-kagent
+        fieldPaths:
+          - spec.location
+      - select:
+          kind: UserAssignedIdentity
+          name: kagent-foundry-identity
+        fieldPaths:
+          - spec.location
+      - select:
+          kind: Account
+          name: foundry-account
+        fieldPaths:
+          - spec.location
+      - select:
+          kind: Project
+          name: foundry-project
+        fieldPaths:
+          - spec.location
+  - source:
+      kind: ConfigMap
+      name: demo-settings
+      fieldPath: data.resourceGroupName
+    targets:
+      - select:
+          kind: ResourceGroup
+          name: rg-aks-aso-kagent
+        fieldPaths:
+          - spec.azureName
+  - source:
+      kind: ConfigMap
+      name: demo-settings
+      fieldPath: data.foundryAccountName
+    targets:
+      - select:
+          kind: Account
+          name: foundry-account
+        fieldPaths:
+          - spec.azureName
+          - spec.properties.customSubDomainName
+  - source:
+      kind: ConfigMap
+      name: demo-settings
+      fieldPath: data.foundryProjectName
+    targets:
+      - select:
+          kind: Project
+          name: foundry-project
+        fieldPaths:
+          - spec.azureName
+  - source:
+      kind: ConfigMap
+      name: demo-settings
+      fieldPath: data.foundryDeploymentName
+    targets:
+      - select:
+          kind: Deployment
+          name: gpt-4-1-nano
+        fieldPaths:
+          - spec.azureName
+  - source:
+      kind: ConfigMap
+      name: demo-settings
+      fieldPath: data.foundryModelName
+    targets:
+      - select:
+          kind: Deployment
+          name: gpt-4-1-nano
+        fieldPaths:
+          - spec.properties.model.name
+  - source:
+      kind: ConfigMap
+      name: demo-settings
+      fieldPath: data.foundryModelVersion
+    targets:
+      - select:
+          kind: Deployment
+          name: gpt-4-1-nano
+        fieldPaths:
+          - spec.properties.model.version
+  - source:
+      kind: ConfigMap
+      name: demo-settings
+      fieldPath: data.foundrySkuName
+    targets:
+      - select:
+          kind: Deployment
+          name: gpt-4-1-nano
+        fieldPaths:
+          - spec.sku.name
+  - source:
+      kind: ConfigMap
+      name: demo-settings
+      fieldPath: data.foundrySkuCapacity
+    targets:
+      - select:
+          kind: Deployment
+          name: gpt-4-1-nano
+        fieldPaths:
+          - spec.sku.capacity
+  - source:
+      kind: ConfigMap
+      name: demo-settings
+      fieldPath: data.agentIdentityName
+    targets:
+      - select:
+          kind: UserAssignedIdentity
+          name: kagent-foundry-identity
+        fieldPaths:
+          - spec.azureName
+  - source:
+      kind: ConfigMap
+      name: demo-settings
+      fieldPath: data.agentServiceAccountName
+    targets:
+      - select:
+          kind: FederatedIdentityCredential
+          name: kagent-foundry-agent-fic
+        fieldPaths:
+          - spec.subject
+        options:
+          delimiter: ':'
+          index: 3
+  - source:
+      kind: ConfigMap
+      name: demo-settings
+      fieldPath: data.triageServiceAccountName
+    targets:
+      - select:
+          kind: FederatedIdentityCredential
+          name: kagent-triage-specialist-fic
+        fieldPaths:
+          - spec.subject
+        options:
+          delimiter: ':'
+          index: 3
+  - source:
+      kind: ConfigMap
+      name: demo-settings
+      fieldPath: data.subscriptionId
+    targets:
+      - select:
+          kind: RoleAssignment
+          name: kagent-foundry-openai-user
+        fieldPaths:
+          - spec.roleDefinitionReference.armId
+        options:
+          delimiter: '/'
+          index: 2

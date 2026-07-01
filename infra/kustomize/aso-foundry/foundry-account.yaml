@@ -1,0 +1,27 @@
+apiVersion: cognitiveservices.azure.com/v1api20250601
+kind: Account
+metadata:
+  name: foundry-account
+spec:
+  azureName: foundry-aks-aso-kagent-REPLACE_ME
+  identity:
+    type: SystemAssigned
+  kind: AIServices
+  location: uksouth
+  owner:
+    name: rg-aks-aso-kagent
+  sku:
+    name: S0
+  properties:
+    allowProjectManagement: true
+    customSubDomainName: foundry-aks-aso-kagent-REPLACE_ME
+    disableLocalAuth: true
+    publicNetworkAccess: Enabled
+  operatorSpec:
+    configMapExpressions:
+      - name: foundry-settings
+        key: endpoint
+        value: self.status.properties.endpoint
+      - name: foundry-settings
+        key: accountName
+        value: self.status.name

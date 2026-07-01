@@ -1,0 +1,9 @@
+apiVersion: kagent.dev/v1alpha2
+kind: RemoteMCPServer
+metadata:
+  name: microsoft-learn
+spec:
+  description: Microsoft Learn documentation MCP server.
+  protocol: STREAMABLE_HTTP
+  url: https://learn.microsoft.com/api/mcp
+  timeout: 30s

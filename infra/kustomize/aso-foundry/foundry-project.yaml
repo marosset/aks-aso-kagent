@@ -1,0 +1,14 @@
+apiVersion: cognitiveservices.azure.com/v20250601
+kind: Project
+metadata:
+  name: foundry-project
+spec:
+  azureName: kagent-demo
+  identity:
+    type: SystemAssigned
+  location: uksouth
+  owner:
+    name: foundry-account
+  properties:
+    displayName: kagent AKS demo
+    description: Project for kagent Workload Identity examples on AKS.

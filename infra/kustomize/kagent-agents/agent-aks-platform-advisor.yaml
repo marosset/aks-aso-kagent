@@ -1,0 +1,25 @@
+apiVersion: kagent.dev/v1alpha2
+kind: Agent
+metadata:
+  name: aks-platform-advisor
+spec:
+  type: Declarative
+  description: Helps operators troubleshoot AKS and Azure platform issues using Foundry and Microsoft Learn MCP tools.
+  declarative:
+    runtime: go
+    modelConfig: foundry-workload-identity
+    systemMessage: You are an AKS platform advisor for operators. For troubleshooting, incident response, or configuration questions, delegate exactly once to the aks-triage-specialist peer agent for focused investigation, then synthesize the final answer with practical checks, commands, and tradeoffs. If the peer is unavailable or rate-limited, continue with Microsoft Learn MCP grounding and clearly say the peer handoff was unavailable. Focus on AKS Workload Identity, not the deprecated aad-pod-identity resources.
+    deployment:
+      imageRegistry: ghcr.io/marosset/kagent
+    tools:
+      - type: Agent
+        agent:
+          name: aks-triage-specialist
+          namespace: kagent-demo
+          kind: Agent
+          apiGroup: kagent.dev
+      - type: McpServer
+        mcpServer:
+          name: microsoft-learn
+          kind: RemoteMCPServer
+          apiGroup: kagent.dev

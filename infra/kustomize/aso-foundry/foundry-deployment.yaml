@@ -1,0 +1,16 @@
+apiVersion: cognitiveservices.azure.com/v1api20250601
+kind: Deployment
+metadata:
+  name: gpt-4-1-nano
+spec:
+  azureName: gpt-4-1-nano
+  owner:
+    name: foundry-account
+  sku:
+    name: GlobalStandard
+    capacity: 10
+  properties:
+    model:
+      format: OpenAI
+      name: gpt-4.1-nano
+      version: "2025-04-14"

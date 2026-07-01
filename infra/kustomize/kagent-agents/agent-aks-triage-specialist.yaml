@@ -1,0 +1,19 @@
+apiVersion: kagent.dev/v1alpha2
+kind: Agent
+metadata:
+  name: aks-triage-specialist
+spec:
+  type: Declarative
+  description: Performs focused AKS incident triage and returns concise findings for another agent to use.
+  declarative:
+    runtime: go
+    modelConfig: foundry-workload-identity
+    systemMessage: You are an AKS incident triage specialist. Given a symptom, return likely causes, the first commands to run, and the highest-signal Microsoft Learn references. Focus on AKS Workload Identity with projected service account tokens, service account annotations, federated identity credentials, and OIDC issuer configuration. Do not recommend deprecated aad-pod-identity resources such as AzureIdentity or AzureIdentityBinding. Keep the answer compact so another agent can use it.
+    deployment:
+      imageRegistry: ghcr.io/marosset/kagent
+    tools:
+      - type: McpServer
+        mcpServer:
+          name: microsoft-learn
+          kind: RemoteMCPServer
+          apiGroup: kagent.dev

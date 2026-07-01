@@ -1,0 +1,10 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: kagent-demo
+
+resources:
+  - modelconfig-foundry-wi.yaml
+  - remote-mcp-microsoft-learn.yaml
+  - agent-aks-triage-specialist.yaml
+  - agent-aks-platform-advisor.yaml

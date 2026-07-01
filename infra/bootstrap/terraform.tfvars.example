@@ -1,0 +1,15 @@
+subscription_id = "00000000-0000-0000-0000-000000000000"
+tenant_id       = "00000000-0000-0000-0000-000000000000"
+
+location    = "uksouth"
+name_prefix = "aks-aso-kagent"
+
+# The kagent branch image/chart is intentionally configured later.
+# ASO v2.20.0 currently uses chart metadata that reports 2.19.0.
+aso_chart_version = "2.19.0"
+aso_image_tag     = "v2.20.0"
+
+tags = {
+  project = "aks-aso-kagent"
+  owner   = "demo"
+}
