@@ -40,7 +40,7 @@ make apply-aso
 
 ## 5. Install kagent
 
-Install kagent from the Foundry provider branch chart and public GHCR images. The kagent Foundry backend is still in development; these examples use [`marosset/kagent@azure-foundry-backend-worktree`](https://github.com/marosset/kagent/tree/azure-foundry-backend-worktree) and track upstream PR [`kagent-dev/kagent#2091`](https://github.com/kagent-dev/kagent/pull/2091). Until the Foundry provider chart is published, clone or check out a kagent branch that includes the PR, then point `KAGENT_CHART_ROOT` at that checkout's `helm` directory.
+Install kagent using images and the chart from kagent `main`. The Foundry backend merged into kagent via PR [`kagent-dev/kagent#2091`](https://github.com/kagent-dev/kagent/pull/2091) and is available in kagent `main` (and the 0.10.x release). Point `KAGENT_CHART_ROOT` at a kagent `main` checkout's `helm` directory.
 
 ```bash
 export KAGENT_CHART_ROOT="${KAGENT_CHART_ROOT:-$HOME/src/github.com/kagent-dev/kagent/helm}"
@@ -65,7 +65,9 @@ make apply-kagent
 make invoke-agent
 ```
 
-The demo creates two Workload Identity agents: `aks-platform-advisor` and `aks-triage-specialist`. The advisor has an agent tool reference to the specialist, so troubleshooting prompts exercise kagent's agent-to-agent path before the advisor synthesizes the final response.
+`make apply-kagent` first runs `scripts/render-kagent-values.sh`, which reads the managed-identity client ID from the ASO-generated `kagent-foundry-identity` ConfigMap and writes it into each agent's `azure.workload.identity/client-id` ServiceAccount annotation. Run it after the ASO layer has reconciled.
+
+The demo creates two agents: `aks-platform-advisor` and `aks-triage-specialist`. Their Foundry `ModelConfig` sets no `apiKeySecret`, so the Go runtime authenticates implicitly with Azure Workload Identity via `DefaultAzureCredential` (PR [`kagent-dev/kagent#2091`](https://github.com/kagent-dev/kagent/pull/2091)). Each agent wires the identity through the generic `deployment` fields — the pod label `azure.workload.identity/use: "true"` and the ServiceAccount annotation `azure.workload.identity/client-id` — rather than any Foundry-specific `ModelConfig` field. The advisor has an agent tool reference to the specialist, so troubleshooting prompts exercise kagent's agent-to-agent path before the advisor synthesizes the final response.
 
 Microsoft Learn MCP is included because it does not require tenant-specific secrets and gives both agents current documentation grounding.
 

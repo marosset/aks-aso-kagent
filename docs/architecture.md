@@ -29,7 +29,7 @@ OpenTofu owns this layer because ASO needs a cluster, identity, and permissions 
 
 `infra/kustomize/kagent-agents` contains kagent resources:
 
-- `ModelConfig` using provider `Foundry` and `auth.type: WorkloadIdentity`.
+- `ModelConfig` using provider `Foundry` with implicit authentication (no `apiKeySecret`, so the Go runtime uses Azure Workload Identity via `DefaultAzureCredential`). Setting an `apiKeySecret` on the `foundry` block instead selects key-based auth and bypasses Workload Identity; this demo does not use that path.
 - `RemoteMCPServer` pointing at Microsoft Learn MCP.
 - `aks-triage-specialist`, a declarative Go agent that performs focused AKS incident triage with Microsoft Learn MCP grounding.
 - `aks-platform-advisor`, a declarative Go agent that uses the triage specialist as an agent tool and synthesizes the operator-facing response.
@@ -39,6 +39,6 @@ OpenTofu owns this layer because ASO needs a cluster, identity, and permissions 
 1. OpenTofu creates AKS with an OIDC issuer and Workload Identity enabled.
 2. OpenTofu creates the ASO identity and federates it with the ASO service account.
 3. ASO creates an example-agent identity and federates it with the kagent-generated service accounts for both demo agents.
-4. kagent annotates the generated service accounts and labels the agent pods when the Foundry `ModelConfig` uses Workload Identity.
+4. Each agent manifest wires Workload Identity through the generic deployment fields: the pod label `azure.workload.identity/use: "true"` and the ServiceAccount annotation `azure.workload.identity/client-id`. `scripts/render-kagent-values.sh` fills the client-id from the ASO-generated `kagent-foundry-identity` ConfigMap.
 5. Each agent runtime gets an Entra token through Azure Workload Identity and calls the Foundry deployment.
 6. The platform advisor can call the triage specialist through kagent's `Agent` tool type, exercising agent-to-agent delegation before returning the final answer.

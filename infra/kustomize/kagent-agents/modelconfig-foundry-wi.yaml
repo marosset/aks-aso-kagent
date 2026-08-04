@@ -5,21 +5,14 @@ metadata:
 spec:
   provider: Foundry
   model: gpt-4.1-nano
+  # Authentication is implicit: with no apiKeySecret set, the Go runtime uses
+  # DefaultAzureCredential (Azure Workload Identity in-cluster). Workload Identity
+  # is wired on each Agent via the generic deployment fields, not here.
   foundry:
+    # endpointFrom is a corev1.ConfigMapKeySelector (flat name/key), per the
+    # merged kagent PR #2091.
     endpointFrom:
-      configMapKeyRef:
-        name: foundry-settings
-        key: endpoint
+      name: foundry-settings
+      key: endpoint
     deployment: gpt-4-1-nano
     apiVersion: "2024-10-21"
-    auth:
-      type: WorkloadIdentity
-      workloadIdentity:
-        clientIdFrom:
-          configMapKeyRef:
-            name: kagent-foundry-identity
-            key: clientId
-        tenantIdFrom:
-          configMapKeyRef:
-            name: kagent-foundry-identity
-            key: tenantId

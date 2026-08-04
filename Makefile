@@ -3,7 +3,7 @@ BOOTSTRAP_DIR ?= infra/bootstrap
 ASO_KUSTOMIZE_DIR ?= infra/kustomize/aso-foundry
 KAGENT_KUSTOMIZE_DIR ?= infra/kustomize/kagent-agents
 
-.PHONY: help fmt init validate plan apply destroy kubeconfig render-aso-values apply-aso apply-kagent invoke-agent dashboard status clean
+.PHONY: help fmt init validate plan apply destroy kubeconfig render-aso-values render-kagent-values apply-aso apply-kagent invoke-agent dashboard status clean
 
 help:
 	@printf '%s\n' 'Targets:'
@@ -14,6 +14,7 @@ help:
 	@printf '%s\n' '  apply        Apply bootstrap infrastructure'
 	@printf '%s\n' '  kubeconfig   Fetch AKS credentials from bootstrap outputs'
 	@printf '%s\n' '  render-aso-values Fill ASO Kustomize settings from bootstrap outputs'
+	@printf '%s\n' '  render-kagent-values Fill agent workload identity client-id from ASO ConfigMap'
 	@printf '%s\n' '  apply-aso    Apply ASO-managed Foundry resources'
 	@printf '%s\n' '  apply-kagent Apply kagent model, MCP server, and agent examples'
 	@printf '%s\n' '  invoke-agent Invoke the Workload Identity demo agent through A2A'
@@ -45,10 +46,13 @@ kubeconfig:
 render-aso-values:
 	./scripts/render-aso-values.sh
 
+render-kagent-values:
+	./scripts/render-kagent-values.sh
+
 apply-aso: render-aso-values
 	kubectl apply -k $(ASO_KUSTOMIZE_DIR)
 
-apply-kagent:
+apply-kagent: render-kagent-values
 	kubectl apply -k $(KAGENT_KUSTOMIZE_DIR)
 
 invoke-agent:

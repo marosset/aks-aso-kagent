@@ -1,5 +1,5 @@
 registry: ghcr.io/marosset/kagent
-tag: kagent-foundry-6b30e0a3a182
+tag: kagent-foundry-main-446cfcf7
 
 controller:
   image:

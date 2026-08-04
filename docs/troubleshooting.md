@@ -63,16 +63,23 @@ az role assignment create \
 
 ## Workload Identity token acquisition fails
 
-Check that the agent pod has the Workload Identity label and that the service account has the client ID annotation.
+With the implicit Foundry auth model (no `apiKeySecret`), the Go runtime authenticates with `DefaultAzureCredential`. If no credential resolves, the agent pod fails readiness at startup with an actionable credential error rather than failing silently on the first request. Check the runtime logs and the identity wiring:
 
 ```bash
+kubectl logs -n kagent-demo deploy/aks-platform-advisor | grep -i -E 'foundry|credential|workload identity'
 kubectl get pod -n kagent-demo -l app.kubernetes.io/name=aks-platform-advisor -o yaml | grep azure.workload.identity/use
 kubectl get sa -n kagent-demo aks-platform-advisor -o yaml
 kubectl get pod -n kagent-demo -l app.kubernetes.io/name=aks-triage-specialist -o yaml | grep azure.workload.identity/use
 kubectl get sa -n kagent-demo aks-triage-specialist -o yaml
 ```
 
-Federated identity credentials and Azure RBAC role assignments may take several minutes to propagate.
+The pod label `azure.workload.identity/use: "true"` and the ServiceAccount annotation `azure.workload.identity/client-id` come from each agent's `deployment` fields. The client ID is filled in by `scripts/render-kagent-values.sh` (run automatically by `make apply-kagent`) from the ASO-generated `kagent-foundry-identity` ConfigMap. The committed manifests ship the client-id as an unresolved YAML alias, so `kubectl apply -k` and `kubectl kustomize` fail with `MalformedYAMLError: yaml: unknown anchor 'CLIENT_ID_UNSET_...' referenced` until the value is rendered. If you hit that error, run `make render-kagent-values` after the ASO identity has reconciled.
+
+Also verify the identity's federated credential subject matches the agent ServiceAccount (`system:serviceaccount:kagent-demo:<agent>`) and that it has the `Cognitive Services User` (or `Cognitive Services OpenAI User`) role on the Foundry account. Federated identity credentials and Azure RBAC role assignments may take several minutes to propagate.
+
+## Agent status: the Foundry model provider requires declarative runtime "go"
+
+The Foundry provider is implemented only in the Go ADK. If an agent (or its summarizer/memory model) references a Foundry `ModelConfig` but is not on the Go runtime, the controller rejects it. Set `spec.declarative.runtime: go` on the agent.
 
 ## kagent CRDs are missing
 

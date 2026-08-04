@@ -1,20 +1,20 @@
-# kagent install placeholder
+# kagent install
 
-The examples in `infra/kustomize/kagent-agents` require the kagent Foundry backend, which is still in development. This repo uses [`marosset/kagent@azure-foundry-backend-worktree`](https://github.com/marosset/kagent/tree/azure-foundry-backend-worktree) and tracks upstream PR [`kagent-dev/kagent#2091`](https://github.com/kagent-dev/kagent/pull/2091).
+The examples in `infra/kustomize/kagent-agents` require the kagent Foundry backend, which merged into kagent via PR [`kagent-dev/kagent#2091`](https://github.com/kagent-dev/kagent/pull/2091) and is available in kagent `main` (and the 0.10.x release).
 
-The kagent Foundry images are published to GHCR. Until the Foundry provider chart is published, install from a kagent checkout that includes the PR and set `KAGENT_CHART_ROOT` to that checkout's `helm` directory.
+These examples use images built from kagent `main`. Install from a kagent `main` checkout and set `KAGENT_CHART_ROOT` to that checkout's `helm` directory, or use the published kagent chart.
 
-Published image tag: `kagent-foundry-6b30e0a3a182`.
+Published image tag: `kagent-foundry-main-446cfcf7`.
 
 Published GHCR repositories:
 
-- `ghcr.io/marosset/kagent/kagent-dev/kagent/app:kagent-foundry-6b30e0a3a182`
-- `ghcr.io/marosset/kagent/kagent-dev/kagent/controller:kagent-foundry-6b30e0a3a182`
-- `ghcr.io/marosset/kagent/kagent-dev/kagent/golang-adk:kagent-foundry-6b30e0a3a182`
-- `ghcr.io/marosset/kagent/kagent-dev/kagent/golang-adk:kagent-foundry-6b30e0a3a182-full`
-- `ghcr.io/marosset/kagent/kagent-dev/kagent/kagent-adk:kagent-foundry-6b30e0a3a182`
-- `ghcr.io/marosset/kagent/kagent-dev/kagent/skills-init:kagent-foundry-6b30e0a3a182`
-- `ghcr.io/marosset/kagent/kagent-dev/kagent/ui:kagent-foundry-6b30e0a3a182`
+- `ghcr.io/marosset/kagent/kagent-dev/kagent/app:kagent-foundry-main-446cfcf7`
+- `ghcr.io/marosset/kagent/kagent-dev/kagent/controller:kagent-foundry-main-446cfcf7`
+- `ghcr.io/marosset/kagent/kagent-dev/kagent/golang-adk:kagent-foundry-main-446cfcf7`
+- `ghcr.io/marosset/kagent/kagent-dev/kagent/golang-adk:kagent-foundry-main-446cfcf7-full`
+- `ghcr.io/marosset/kagent/kagent-dev/kagent/kagent-adk:kagent-foundry-main-446cfcf7`
+- `ghcr.io/marosset/kagent/kagent-dev/kagent/skills-init:kagent-foundry-main-446cfcf7`
+- `ghcr.io/marosset/kagent/kagent-dev/kagent/ui:kagent-foundry-main-446cfcf7`
 
 ## Public GHCR path
 

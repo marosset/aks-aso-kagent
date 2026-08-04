@@ -11,6 +11,16 @@ spec:
     systemMessage: You are an AKS incident triage specialist. Given a symptom, return likely causes, the first commands to run, and the highest-signal Microsoft Learn references. Focus on AKS Workload Identity with projected service account tokens, service account annotations, federated identity credentials, and OIDC issuer configuration. Do not recommend deprecated aad-pod-identity resources such as AzureIdentity or AzureIdentityBinding. Keep the answer compact so another agent can use it.
     deployment:
       imageRegistry: ghcr.io/marosset/kagent
+      # Azure Workload Identity wiring for the implicit Foundry auth path.
+      # The client-id below is an unresolved YAML alias on purpose: kustomize
+      # build / kubectl apply fail until scripts/render-kagent-values.sh (run by
+      # `make apply-kagent`) replaces it with the client-id from the
+      # ASO-generated kagent-foundry-identity ConfigMap.
+      labels:
+        azure.workload.identity/use: "true"
+      serviceAccountConfig:
+        annotations:
+          azure.workload.identity/client-id: *CLIENT_ID_UNSET_RUN_MAKE_RENDER_KAGENT_VALUES
     tools:
       - type: McpServer
         mcpServer:

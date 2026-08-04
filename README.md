@@ -65,7 +65,7 @@ Terraform users can run the same Make targets with `TF_CMD=terraform`.
 
 5. Install kagent from the Foundry branch image/chart.
 
-   The kagent Foundry backend is still in development. These examples use the development branch [`marosset/kagent@azure-foundry-backend-worktree`](https://github.com/marosset/kagent/tree/azure-foundry-backend-worktree) and track upstream PR [`kagent-dev/kagent#2091`](https://github.com/kagent-dev/kagent/pull/2091). The kagent Foundry images are published to GHCR under `ghcr.io/marosset/kagent/kagent-dev/kagent/*` with tag `kagent-foundry-6b30e0a3a182`. Until the Foundry provider chart is published, install from a kagent checkout that includes the PR. See `infra/kagent-install` for the install values and command.
+   The kagent Foundry backend merged into kagent via PR [`kagent-dev/kagent#2091`](https://github.com/kagent-dev/kagent/pull/2091) and is available in kagent `main` (and the 0.10.x release). These examples use images built from kagent `main`, published to GHCR under `ghcr.io/marosset/kagent/kagent-dev/kagent/*` with tag `kagent-foundry-main-446cfcf7`. Install from a kagent `main` checkout's `helm` directory, or the published kagent chart. See `infra/kagent-install` for the install values and command.
 
 6. Apply the kagent model, MCP server, and agent-to-agent examples.
 
@@ -89,7 +89,7 @@ Terraform users can run the same Make targets with `TF_CMD=terraform`.
 
 ## Image and chart hosting
 
-The examples use public GHCR images under `ghcr.io/marosset/kagent/kagent-dev/kagent/*` and the in-development kagent Foundry backend chart from [`marosset/kagent@azure-foundry-backend-worktree`](https://github.com/marosset/kagent/tree/azure-foundry-backend-worktree).
+The examples use public GHCR images under `ghcr.io/marosset/kagent/kagent-dev/kagent/*` built from kagent [`main`](https://github.com/kagent-dev/kagent/tree/main) (Foundry support merged via PR #2091).
 
 See [infra/kagent-install/README.md](infra/kagent-install/README.md) for the install placeholder.
 
@@ -99,13 +99,15 @@ See [infra/kagent-install/README.md](infra/kagent-install/README.md) for the ins
 - Foundry model: `gpt-4.1-nano`
 - Deployment name: `gpt-4-1-nano`
 - Workload Identity agents: `aks-platform-advisor`, `aks-triage-specialist`
-- kagent image tag: `kagent-foundry-6b30e0a3a182`
+- kagent image tag: `kagent-foundry-main-446cfcf7`
 - First MCP server: Microsoft Learn MCP at `https://learn.microsoft.com/api/mcp`
 - ASO release target: `v2.20.0`
 
 ## Authentication options
 
-The Foundry account is configured with `disableLocalAuth: true`, so the demo avoids account keys entirely. Both agents use the same ASO-managed user-assigned identity through AKS Workload Identity and separate federated identity credentials for their generated service accounts.
+The Foundry account is configured with `disableLocalAuth: true`, so the demo avoids account keys entirely. The Foundry `ModelConfig` sets no `apiKeySecret`, so the Go runtime authenticates implicitly with Azure Workload Identity via `DefaultAzureCredential`. Each agent wires the identity through the generic deployment fields (pod label `azure.workload.identity/use` and ServiceAccount annotation `azure.workload.identity/client-id`), and both agents share the same ASO-managed user-assigned identity with separate federated identity credentials for their generated service accounts.
+
+**Alternative: API-key auth.** This demo intentionally uses Workload Identity only. If you instead want key-based auth, set `disableLocalAuth: false` on the Foundry account and add an `apiKeySecret` (plus key) to the `foundry` block of the `ModelConfig` referencing a Secret that holds the Foundry key. When `apiKeySecret` is present the runtime uses the key and skips `DefaultAzureCredential`, so the pod label and ServiceAccount annotation are no longer required. This path is not wired up here.
 
 ## Cleanup
 
